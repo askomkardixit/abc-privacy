@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete Account — ABC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #1c1c1e;
+      background: #f9f9f9;
+      padding: 2rem 1rem;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      border: 1px solid #e5e5ea;
+    }
+    h1 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #8e8e93; margin-bottom: 2rem; }
+    h2 { font-size: 18px; font-weight: 600; margin: 2rem 0 0.5rem; }
+    p { margin-bottom: 0.75rem; color: #3a3a3c; }
+    ul { padding-left: 1.5rem; margin-bottom: 0.75rem; color: #3a3a3c; }
+    ul li { margin-bottom: 0.4rem; }
+    a { color: #534AB7; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 1.2rem;
+    }
+    .step-num {
+      min-width: 32px;
+      height: 32px;
+      background: #534AB7;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    .step-text { flex: 1; }
+    .info-box {
+      background: #f2f1fb;
+      border-left: 4px solid #534AB7;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin: 1.5rem 0;
+      color: #3a3a3c;
+    }
+    .warning-box {
+      background: #faeeda;
+      border-left: 4px solid #854F0B;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin: 1.5rem 0;
+      color: #3a3a3c;
+    }
+    .email-btn {
+      display: inline-block;
+      background: #534AB7;
+      color: #fff;
+      padding: 0.7rem 1.6rem;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      text-decoration: none;
+    }
+    .email-btn:hover { background: #3f38a0; text-decoration: none; }
+    .footer { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #e5e5ea; font-size: 13px; color: #8e8e93; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Delete Your Account</h1>
+    <p class="subtitle">
+      App: <strong>ABC</strong> &nbsp;·&nbsp; Last updated: July 4, 2026
+    </p>
+
+    <p>You can request deletion of your ABC account and all associated data at any time. We will process your request within <strong>30 days</strong>.</p>
+
+    <div class="warning-box">
+      <strong>Warning:</strong> Account deletion is permanent and cannot be undone. All your progress, stars, and quiz history will be lost.
+    </div>
+
+    <h2>How to Request Account Deletion</h2>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Send an email to <a href="mailto:askomkardixit@gmail.com">askomkardixit@gmail.com</a> with the subject line: <strong>"ABC — Delete My Account"</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Include the <strong>Google email address</strong> you used to sign in to ABC so we can identify your account.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">We will confirm receipt and delete your account and data within <strong>30 days</strong>.</div>
+    </div>
+
+    <a class="email-btn" href="mailto:askomkardixit@gmail.com?subject=ABC%20%E2%80%94%20Delete%20My%20Account">Email Us to Delete Account</a>
+
+    <h2>What Gets Deleted</h2>
+    <ul>
+      <li>Your Google account information (name and email) stored in our database</li>
+      <li>Your app progress data (stages, stars, quiz history)</li>
+      <li>Your Firebase Authentication account</li>
+      <li>All Firestore data associated with your account</li>
+    </ul>
+
+    <h2>What Is Not Deleted</h2>
+    <ul>
+      <li><strong>Anonymous analytics data</strong> — Firebase Analytics data is anonymised and cannot be linked back to you after deletion</li>
+      <li><strong>Crash reports</strong> — Anonymous crash logs in Firebase Crashlytics that are not linked to your identity</li>
+      <li><strong>Local device data</strong> — Please uninstall the app to remove any data stored locally on your device</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>Note:</strong> Google AdMob advertising data is managed by Google and governed by <a href="https://policies.google.com/privacy" target="_blank">Google's Privacy Policy</a>. To reset or delete your advertising ID, go to your device Settings → Google → Ads.
+    </div>
+
+    <h2>Data Retention After Deletion</h2>
+    <p>After your deletion request is processed, your personal data will be permanently removed from our systems within 30 days. Anonymous, non-identifiable data may be retained for analytical purposes.</p>
+
+    <h2>Questions?</h2>
+    <p>If you have any questions about account deletion or your data, contact us at <a href="mailto:askomkardixit@gmail.com">askomkardixit@gmail.com</a>. We aim to respond within 30 days.</p>
+
+    <div class="footer">
+      &copy; 2026 ABC. All rights reserved. &nbsp;·&nbsp;
+      <a href="https://askomkardixit.github.io/abc-privacy/">Privacy Policy</a>
+    </div>
+  </div>
+</body>
+</html>
