@@ -1,201 +1,105 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Privacy Policy — ABC</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      color: #1c1c1e;
-      background: #f9f9f9;
-      padding: 2rem 1rem;
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+import 'package:google_fonts/google_fonts.dart';
+
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:provider/provider.dart';
+
+import 'firebase_options.dart';
+import 'theme/app_theme.dart';
+import 'services/auth_service.dart';
+import 'services/progress_service.dart';
+import 'services/ad_service.dart';
+import 'services/analytics_service.dart';
+import 'screens/splash_screen.dart';
+import 'widgets/connectivity_gate.dart';
+
+void main() {
+  // runZonedGuarded catches async errors that escape FlutterError/PlatformDispatcher
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
+
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid:
+          kDebugMode
+              ? const AndroidDebugProvider(
+                  // Set with --dart-define so the token stays out of git.
+                  debugToken: bool.hasEnvironment('APP_CHECK_DEBUG_TOKEN')
+                      ? String.fromEnvironment('APP_CHECK_DEBUG_TOKEN')
+                      : null,
+                )
+              : const AndroidPlayIntegrityProvider(),
+    );
+
+    // Pre-load DMSans before first frame so splash animation has no font lag.
+    await GoogleFonts.pendingFonts([GoogleFonts.dmSans()]);
+
+    if (!kIsWeb) {
+      FlutterError.onError = (errorDetails) {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+      // Collection stays off until the age is known (see entryDestination).
     }
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      background: #fff;
-      border-radius: 12px;
-      padding: 2.5rem 2rem;
-      border: 1px solid #e5e5ea;
+
+    final adService = AdService();
+    final analyticsService = AnalyticsService();
+
+    // Ads start later, once the player's age is known (see entryDestination).
+
+    runApp(ABCApp(
+      adService: adService,
+      analyticsService: analyticsService,
+    ));
+  }, (error, stack) {
+    if (!kIsWeb) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     }
-    h1 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
-    .subtitle { font-size: 14px; color: #8e8e93; margin-bottom: 2rem; }
-    h2 { font-size: 18px; font-weight: 600; margin: 2rem 0 0.5rem; }
-    p { margin-bottom: 0.75rem; color: #3a3a3c; }
-    ul { padding-left: 1.5rem; margin-bottom: 0.75rem; color: #3a3a3c; }
-    ul li { margin-bottom: 0.4rem; }
-    a { color: #534AB7; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 14px; }
-    th, td { border: 1px solid #e5e5ea; padding: 8px 10px; text-align: left; vertical-align: top; color: #3a3a3c; }
-    th { background: #f2f2f7; font-weight: 600; }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      padding: 2px 10px;
-      border-radius: 20px;
-      margin-right: 6px;
-      margin-bottom: 4px;
-      font-weight: 500;
-    }
-    .badge-blue { background: #e6f1fb; color: #185FA5; }
-    .badge-green { background: #eaf3de; color: #3B6D11; }
-    .badge-amber { background: #faeeda; color: #854F0B; }
-    .footer { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #e5e5ea; font-size: 13px; color: #8e8e93; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>Privacy Policy</h1>
-    <p class="subtitle">
-      App: <strong>ABC</strong> &nbsp;·&nbsp; Last updated: December 18, 2026 &nbsp;·&nbsp; Effective: December 18, 2026
-    </p>
+    debugPrint('❌ Uncaught zone error: $error');
+  });
+}
 
-    <p>
-      <span class="badge badge-blue">GDPR</span>
-      <span class="badge badge-green">COPPA</span>
-      <span class="badge badge-amber">India DPDP 2023</span>
-    </p>
+class ABCApp extends StatelessWidget {
+  final AdService adService;
+  final AnalyticsService analyticsService;
 
-    <p>This Privacy Policy describes how ABC ("we", "our", or "the app") collects, uses, and protects information when you use our mobile application. ABC is a times-tables learning app for everyone, and children benefit from it most. Because of that, the app works in two modes, chosen by the age question described in Section 1. <strong>People aged 18 or under use Child mode, which collects far less.</strong></p>
+  const ABCApp({
+    super.key,
+    required this.adService,
+    required this.analyticsService,
+  });
 
-    <h2>1. The Age Question and the Two Modes</h2>
-    <p>When you first open the app, before anything else, it asks you to pick the <strong>year you were born</strong>. No year is preselected. We use your answer only to decide which mode to open:</p>
-    <ul>
-      <li><strong>Child mode</strong> — if you are 18 or under. There is no sign-in. Your progress stays on your phone only.</li>
-      <li><strong>Adult mode</strong> — if you are over 18. You sign in with Google, and your progress is backed up to the cloud.</li>
-    </ul>
-    <p>Your birth year is stored <strong>only on your phone</strong>. It is not sent to us or to any other service. We do not verify the answer, so the app relies on it being given honestly. See Section 7 for what a parent or guardian can do.</p>
-    <p>If you sign out of Adult mode or delete your account, the app asks the age question again. In Child mode, a button on the home screen lets you leave Child mode, after which the age question is asked again.</p>
-
-    <h2>2. Information We Collect</h2>
-
-    <p><strong>In Child mode (18 or under):</strong></p>
-    <ul>
-      <li><strong>Birth year and progress</strong> — your answer to the age question, and your completed stages and star count. Both are stored on your phone only. Nothing is sent to our servers.</li>
-      <li>Usage analytics, performance monitoring and crash reporting are <strong>switched off</strong>.</li>
-      <li>Advertising works in a restricted, child-directed way. See Section 5.</li>
-    </ul>
-
-    <p><strong>In Adult mode (over 18):</strong></p>
-    <ul>
-      <li><strong>Google Account sign-in</strong> — you sign in with Google. Firebase Authentication keeps the sign-in record, which includes your name and email address as provided by Google. We do <strong>not</strong> copy your name or email into our own database. The app reads your name from the sign-in only to greet you.</li>
-      <li><strong>App progress data</strong> — completed stages, star count and chapter progress. Stored on your phone and synced to our cloud database (Firebase Firestore).</li>
-      <li><strong>Usage analytics</strong> — events such as which tables you practise and which stages you complete, collected via Firebase Analytics.</li>
-      <li><strong>Performance and crash data</strong> — collected via Firebase Performance Monitoring and Firebase Crashlytics, to find slow screens and fix crashes.</li>
-      <li><strong>Advertising identifiers and consent choices</strong> — see Section 5.</li>
-    </ul>
-
-    <p><strong>In both modes:</strong></p>
-    <ul>
-      <li><strong>App security check</strong> — Firebase App Check confirms that requests come from the genuine app. This involves Google receiving device integrity signals.</li>
-      <li><strong>Fonts</strong> — the app loads its text font from Google Fonts, which means Google receives your device's IP address when the font is fetched.</li>
-    </ul>
-
-    <p>We do <strong>not</strong> collect passwords, payment information, precise location, contacts, photos, or any sensitive personal information.</p>
-
-    <h2>3. How We Use Information</h2>
-    <ul>
-      <li>To keep your progress and show your stars — <em>Contract performance</em>.</li>
-      <li>(Adult mode) To create your account and sync your progress — <em>Contract performance</em>.</li>
-      <li>(Adult mode) To fix crashes, improve speed and understand how the app is used — <em>Consent / Legitimate interest</em>.</li>
-      <li>To protect the app from abuse — <em>Legitimate interest</em>.</li>
-      <li>To show advertisements — <em>Consent</em> in Adult mode where required; restricted child-directed ads in Child mode.</li>
-    </ul>
-    <p>We do not use your data for automated decision-making or profiling.</p>
-
-    <h2>4. Storage, Security, Retention and Deletion</h2>
-    <p><strong>Child mode:</strong> your progress and birth year are stored in your phone's local storage. We hold no copy. Uninstalling the app, or clearing its data in your phone settings, removes them permanently.</p>
-    <p><strong>Adult mode:</strong> your progress is stored on your phone and synced to Google Firebase Firestore, hosted on Google Cloud. Data is sent over encrypted HTTPS connections. Servers may be outside your country, including in the United States. By using Adult mode, you agree to this transfer.</p>
-    <p><strong>Deleting your account:</strong> in Adult mode, open the sign-out menu on the home screen and choose <strong>Delete my account</strong>. This deletes your progress from our cloud database and then removes your sign-in account, and clears the data on your phone. After deletion, the app asks the age question again. You can also request deletion by email (see Section 10); we will act within 30 days.</p>
-    <p>We keep your cloud data for as long as your account exists. Analytics and diagnostic data held by Google Firebase follow Google's own retention periods.</p>
-
-    <h2>5. Advertising (Google AdMob)</h2>
-    <p>ABC shows advertisements through Google AdMob: rewarded video ads, rewarded interstitial ads, and full-screen interstitial ads that may appear when you open a stage.</p>
-    <p><strong>Child mode:</strong> every ad request is marked as child-directed, with the ad content limited to a G (general audiences) rating. No consent form is shown, and ads are not personalised. Even so, serving any ad involves Google receiving basic technical information, such as your IP address and device type, in order to deliver the ad.</p>
-    <p><strong>Adult mode:</strong> where required by law (for example in the EEA and UK), a Google consent form asks for your choices before ads load, and a privacy options button on the home screen lets you change them later. AdMob may use your device advertising ID to show relevant ads. You can opt out of ads personalisation in your device settings:</p>
-    <ul>
-      <li><strong>Android:</strong> Settings → Google → Ads → Delete advertising ID or opt out of ads personalisation</li>
-    </ul>
-    <p>For more information, see Google's privacy policy at <a href="https://policies.google.com/privacy" target="_blank">policies.google.com/privacy</a>.</p>
-
-    <h2>6. Third-Party Services</h2>
-    <p>ABC uses the following third-party services, each governed by its own privacy policy:</p>
-    <table>
-      <tr><th>Service</th><th>Purpose</th><th>Child mode</th><th>Adult mode</th></tr>
-      <tr><td><a href="https://policies.google.com/privacy" target="_blank">Google Sign-In</a> / Firebase Authentication</td><td>Sign-in</td><td>Not used</td><td>Used</td></tr>
-      <tr><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Firestore</a></td><td>Cloud backup of progress</td><td>Not used</td><td>Used</td></tr>
-      <tr><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Analytics</a></td><td>Usage analytics</td><td>Off</td><td>On</td></tr>
-      <tr><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Performance</a></td><td>Speed monitoring</td><td>Off</td><td>On</td></tr>
-      <tr><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase Crashlytics</a></td><td>Crash reports</td><td>Off</td><td>On</td></tr>
-      <tr><td><a href="https://firebase.google.com/support/privacy" target="_blank">Firebase App Check</a></td><td>Confirms the app is genuine</td><td>Used</td><td>Used</td></tr>
-      <tr><td><a href="https://policies.google.com/privacy" target="_blank">Google AdMob</a></td><td>Advertisements</td><td>Child-directed, not personalised</td><td>With consent where required</td></tr>
-      <tr><td><a href="https://policies.google.com/privacy" target="_blank">Google Fonts</a></td><td>Text font</td><td>Used</td><td>Used</td></tr>
-    </table>
-
-    <h2>7. Children's Privacy (COPPA and India DPDP)</h2>
-    <p>ABC is made for everyone, and children are among its main users. We treat anyone aged 18 or under as a child, in line with India's Digital Personal Data Protection Act 2023. For children, the app:</p>
-    <ul>
-      <li>asks for <strong>no sign-in, name or email</strong>;</li>
-      <li>stores progress <strong>on the phone only</strong>;</li>
-      <li>switches off analytics, performance monitoring and crash reporting;</li>
-      <li>uses child-directed, non-personalised advertising limited to G-rated content;</li>
-      <li>does not track or profile children.</li>
-    </ul>
-    <p>The age question is not verified, so a child could give a different year. If you are a parent or guardian and believe a child has used Adult mode, please contact us (Section 10) and we will delete that account's data promptly. A parent can also delete the account from inside the app (Section 4), or use the button on the Child mode home screen to leave Child mode, which asks the age question again.</p>
-
-    <h2>8. Your Rights</h2>
-
-    <p><strong>All users:</strong></p>
-    <ul>
-      <li>Request access to the personal data we hold about you</li>
-      <li>Request correction of inaccurate data</li>
-      <li>Request deletion of your data, in the app or by email</li>
-      <li>Withdraw consent at any time by deleting your account, or through the privacy options button where it is shown</li>
-    </ul>
-
-    <p><strong>European Union users (GDPR):</strong></p>
-    <ul>
-      <li>Right to data portability — request a copy of your data in a machine-readable format</li>
-      <li>Right to restrict processing of your data</li>
-      <li>Right to object to processing based on legitimate interest</li>
-      <li>Right to lodge a complaint with your local data protection supervisory authority</li>
-    </ul>
-
-    <p><strong>India users (DPDP Act 2023):</strong></p>
-    <ul>
-      <li>Right to information about personal data being processed</li>
-      <li>Right to correction and erasure of personal data</li>
-      <li>Right to grievance redressal — contact us at the email below and we will respond within 30 days</li>
-      <li>Right to nominate another individual to exercise rights on your behalf</li>
-    </ul>
-
-    <p><strong>California users (CCPA):</strong></p>
-    <ul>
-      <li>We do not sell your personal information to third parties</li>
-      <li>You may request to know what personal information we have collected about you</li>
-    </ul>
-
-    <p>To exercise any of these rights, contact us at <a href="mailto:askomkardixit@gmail.com">askomkardixit@gmail.com</a>.</p>
-
-    <h2>9. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy from time to time to reflect changes in our practices or applicable law. Changes will be posted on this page with an updated effective date. For significant changes, we will make reasonable efforts to notify users.</p>
-
-    <h2>10. Contact and Grievance Officer</h2>
-    <p>For any questions, concerns, or data requests regarding this Privacy Policy — including grievances under the India DPDP Act 2023 — please contact:</p>
-    <p>
-      <strong>ABC — Privacy</strong><br/>
-      <a href="mailto:askomkardixit@gmail.com">askomkardixit@gmail.com</a>
-    </p>
-    <p>We aim to respond to all privacy-related queries within 30 days.</p>
-
-    <div class="footer">
-      &copy; 2026 ABC. All rights reserved. &nbsp;·&nbsp; Governed by the laws of India.
-    </div>
-  </div>
-</body>
-</html>
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthService()),
+        ChangeNotifierProvider(create: (_) => ProgressService()),
+        ChangeNotifierProvider.value(value: adService),
+        Provider<AnalyticsService>.value(value: analyticsService),
+      ],
+      child: MaterialApp(
+        title: 'ABC',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.theme,
+        navigatorObservers: [analyticsService.observer],
+        home: const SplashScreen(),
+        showSemanticsDebugger: false,
+        builder: (context, child) => ConnectivityGate(child: child!),
+      ),
+    );
+  }
+}
