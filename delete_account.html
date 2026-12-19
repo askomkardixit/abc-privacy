@@ -84,16 +84,36 @@
   <div class="wrap">
     <h1>Delete Your Account</h1>
     <p class="subtitle">
-      App: <strong>ABC</strong> &nbsp;·&nbsp; Last updated: July 4, 2026
+      App: <strong>ABC</strong> &nbsp;·&nbsp; Last updated: December 19, 2026
     </p>
 
-    <p>You can request deletion of your ABC account and all associated data at any time. We will process your request within <strong>30 days</strong>.</p>
+    <p>You can delete your ABC account and all associated data at any time. There are two ways: delete it <strong>inside the app</strong> (immediate), or <strong>request deletion by email</strong>, which we process within <strong>30 days</strong>.</p>
 
     <div class="warning-box">
-      <strong>Warning:</strong> Account deletion is permanent and cannot be undone. All your progress, stars, and quiz history will be lost.
+      <strong>Warning:</strong> Account deletion is permanent and cannot be undone. All your progress and stars will be lost.
     </div>
 
-    <h2>How to Request Account Deletion</h2>
+    <h2>Option 1: Delete in the App</h2>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Open ABC and sign in with the Google account you use for the app.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">On the home screen, tap the <strong>sign-out icon</strong> in the top-right corner.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">In the pop-up, choose <strong>Delete my account</strong> and confirm. You may be asked to sign in with Google once more to confirm it is you.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">Your progress is deleted from our cloud database and your sign-in account is removed straight away. The app then returns to the first screen.</div>
+    </div>
+
+    <h2>Option 2: Request Deletion by Email</h2>
+    <p>Use this if you can no longer open the app.</p>
 
     <div class="step">
       <div class="step-num">1</div>
@@ -112,18 +132,21 @@
 
     <h2>What Gets Deleted</h2>
     <ul>
-      <li>Your Google account information (name and email) stored in our database</li>
-      <li>Your app progress data (stages, stars, quiz history)</li>
-      <li>Your Firebase Authentication account</li>
+      <li>Your app progress data (stages, stars, chapter progress) in our cloud database</li>
+      <li>Your Firebase Authentication account, which holds the name and email from your Google sign-in</li>
       <li>All Firestore data associated with your account</li>
+      <li>The progress copy stored on your phone, when you delete in the app</li>
     </ul>
 
     <h2>What Is Not Deleted</h2>
     <ul>
       <li><strong>Anonymous analytics data</strong> — Firebase Analytics data is anonymised and cannot be linked back to you after deletion</li>
       <li><strong>Crash reports</strong> — Anonymous crash logs in Firebase Crashlytics that are not linked to your identity</li>
-      <li><strong>Local device data</strong> — Please uninstall the app to remove any data stored locally on your device</li>
+      <li><strong>Local device data</strong> — If you request deletion by email, please also uninstall the app, or clear its data in your phone settings, to remove what is stored on your device</li>
     </ul>
+
+    <h2>Child Mode</h2>
+    <p>If you are 18 or under, the app runs in Child mode. There is no account, and we hold no copy of your progress. Analytics, performance and crash reporting are switched off. Everything is stored on your phone only, and uninstalling the app, or clearing its data in your phone settings, removes it permanently. There is nothing for us to delete on our side.</p>
 
     <div class="info-box">
       <strong>Note:</strong> Google AdMob advertising data is managed by Google and governed by <a href="https://policies.google.com/privacy" target="_blank">Google's Privacy Policy</a>. To reset or delete your advertising ID, go to your device Settings → Google → Ads.
